@@ -59,11 +59,15 @@ A `<div>` placeholder works (script injects a canvas inside it):
 <div id="tubeguy-canvas"></div>
 ```
 
+When you give the lib a `<div>` and don't pass explicit `width`/`height` to `init()`, the injected canvas gets `width:100%; height:100%; display:block` and its internal resolution is matched to the parent's pixel size. Style the div however you want (e.g. `100vw × 100vh`, fixed `400 × 700`, absolutely positioned in a hero) and the tube guy renders centered inside it.
+
 Or use a `<canvas>` directly:
 
 ```html
 <canvas id="tubeguy-canvas" width="320" height="560"></canvas>
 ```
+
+Direct `<canvas>` mode is opt-in: the lib uses your canvas as-is, no auto-fit. Style/size it yourself.
 
 Either way, position it with normal Webflow layout (e.g. absolutely positioned in a hero section).
 
@@ -115,7 +119,7 @@ Pass any of these to `init(options)`:
 | Group | Option | Default | Notes |
 |---|---|---|---|
 | Layout | `canvas` | `"#tubeguy-canvas"` | Canvas, container div, or selector. |
-| Layout | `width`, `height` | `320`, `560` | Internal canvas resolution (px). |
+| Layout | `width`, `height` | `320`, `560` | Internal canvas resolution (px). Ignored in container-div mode unless explicitly set — auto-fits to parent. |
 | Layout | `baseX`, `baseY` | `0.5`, `0.94` | Anchor position as fraction of canvas. |
 | Shape | `segmentCount` | `10` | Body segments. More = floppier. |
 | Shape | `segmentRadius` | `26` | Tube thickness. |

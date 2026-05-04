@@ -22,8 +22,15 @@ export function init(options = {}) {
     );
   }
 
-  const canvas = resolveCanvas(options.canvas);
+  const { canvas, autoFit } = resolveCanvas(options.canvas);
   const config = { ...defaultConfig, ...options };
+
+  // Auto-fit: if the canvas was injected into a container AND the user didn't
+  // explicitly pass width/height, size the canvas to fill its parent.
+  const userPassedSize = options.width !== undefined || options.height !== undefined;
+  if (autoFit && !userPassedSize) {
+    fitCanvasToParent(canvas, config);
+  }
 
   // Resolve canvas dimensions (allow CSS sizing while keeping internal resolution crisp)
   applyCanvasSize(canvas, config);
@@ -79,8 +86,10 @@ export function init(options = {}) {
 }
 
 function resolveCanvas(target) {
-  // Accept: HTMLCanvasElement, container HTMLElement (we'll inject a canvas),
-  // CSS selector string, or fall back to #tubeguy-canvas.
+  // Accepts an HTMLCanvasElement, a container HTMLElement (we inject a canvas),
+  // a CSS selector for either, or undefined (falls back to #tubeguy-canvas).
+  // Returns { canvas, autoFit } — autoFit=true means we created the canvas
+  // ourselves inside a container and should size it to fill the parent.
   let el = target;
   if (typeof target === "string") {
     el = document.querySelector(target);
@@ -93,17 +102,30 @@ function resolveCanvas(target) {
       );
     }
   }
-  if (el instanceof HTMLCanvasElement) return el;
+  if (el instanceof HTMLCanvasElement) return { canvas: el, autoFit: false };
   if (el instanceof HTMLElement) {
-    // Container mode: inject a canvas. Reuse one if a previous init left it behind.
     const existing = el.querySelector("canvas[data-tubeguy]");
-    if (existing) return existing;
+    if (existing) return { canvas: existing, autoFit: true };
     const canvas = document.createElement("canvas");
     canvas.dataset.tubeguy = "true";
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    canvas.style.display = "block";
     el.appendChild(canvas);
-    return canvas;
+    return { canvas, autoFit: true };
   }
   throw new Error("TubeGuy: target is not an HTMLElement or canvas selector.");
+}
+
+function fitCanvasToParent(canvas, config) {
+  // Measure the canvas's display rect (post-CSS) and use it as internal
+  // resolution. config.width/height are mutated so physics/renderer use the
+  // real dimensions.
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width > 0 && rect.height > 0) {
+    config.width = Math.round(rect.width);
+    config.height = Math.round(rect.height);
+  }
 }
 
 function applyCanvasSize(canvas, config) {
