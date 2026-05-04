@@ -1,0 +1,15 @@
+{
+  "name": "tubeguy",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Vanilla JS interactive wacky-waving-inflatable-tube-guy widget. Loads Matter.js from CDN.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

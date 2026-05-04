@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TubeGuy — local preview</title>
+    <style>
+      :root {
+        --bg-from: #f4f6fb;
+        --bg-to: #e8ecf5;
+        --panel-bg: rgba(255, 255, 255, 0.86);
+        --panel-border: rgba(15, 23, 42, 0.08);
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #1d4ed8;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: linear-gradient(160deg, var(--bg-from) 0%, var(--bg-to) 100%);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        color: var(--text);
+        overflow: hidden;
+      }
+
+      #tubeguy-canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+
+      .hint {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.78);
+        color: white;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        pointer-events: none;
+        z-index: 90;
+      }
+
+      #controls {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 100;
+        max-height: calc(100vh - 40px);
+        width: 320px;
+      }
+
+      .tg-panel {
+        background: var(--panel-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--panel-border);
+        border-radius: 16px;
+        box-shadow: 0 12px 40px rgba(15, 23, 42, 0.08);
+        padding: 16px 18px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .tg-panel.is-collapsed > *:not(.tg-header) {
+        display: none;
+      }
+
+      .tg-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--panel-border);
+        margin-bottom: 10px;
+      }
+
+      .tg-title {
+        font-weight: 600;
+        font-size: 15px;
+      }
+
+      .tg-subtitle {
+        flex: 1;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .tg-collapse {
+        appearance: none;
+        background: transparent;
+        border: 1px solid var(--panel-border);
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        line-height: 1;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .tg-collapse:hover {
+        background: rgba(15, 23, 42, 0.05);
+      }
+
+      .tg-section {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--panel-border);
+      }
+
+      .tg-section:last-of-type {
+        border-bottom: none;
+      }
+
+      .tg-section-title {
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+
+      .tg-section-note {
+        font-weight: 400;
+        text-transform: none;
+        letter-spacing: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .tg-row {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 8px;
+        align-items: center;
+        padding: 5px 0;
+      }
+
+      .tg-label {
+        color: var(--text);
+      }
+
+      .tg-row input[type="range"] {
+        width: 130px;
+        accent-color: var(--accent);
+      }
+
+      .tg-row input[type="color"] {
+        appearance: none;
+        width: 36px;
+        height: 26px;
+        padding: 0;
+        border: 1px solid var(--panel-border);
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .tg-row input[type="color"]::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      .tg-row input[type="color"]::-webkit-color-swatch {
+        border: none;
+        border-radius: 4px;
+      }
+
+      .tg-value {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        min-width: 56px;
+        text-align: right;
+      }
+
+      .tg-presets {
+        padding: 8px 0 12px;
+        border-bottom: 1px solid var(--panel-border);
+        margin-bottom: 4px;
+      }
+
+      .tg-preset-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .tg-preset {
+        appearance: none;
+        background: white;
+        border: 1px solid var(--panel-border);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 12px;
+        color: var(--text);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+
+      .tg-preset:hover {
+        background: rgba(29, 78, 216, 0.06);
+        border-color: rgba(29, 78, 216, 0.25);
+      }
+
+      .tg-reset {
+        appearance: none;
+        margin-top: 12px;
+        width: 100%;
+        background: white;
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-size: 13px;
+        color: var(--text);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+
+      .tg-reset:hover {
+        background: rgba(15, 23, 42, 0.04);
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+  </head>
+  <body>
+    <div class="hint">Move your mouse over him to slap.</div>
+    <canvas id="tubeguy-canvas"></canvas>
+    <aside id="controls"></aside>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
