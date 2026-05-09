@@ -32,6 +32,14 @@ const SECTIONS = [
       { key: "swayFrequencyHz", label: "Wobble speed (Hz)", type: "range", min: 0.1, max: 2.5, step: 0.05, format: (v) => `${v.toFixed(2)} Hz` },
     ],
   },
+  {
+    title: "Pixel style",
+    controls: [
+      { key: "pixelScale", label: "Pixel size", type: "range", min: 1, max: 8, step: 1, format: (v) => (v === 1 ? "off" : `${v}×`) },
+      { key: "shadeBands", label: "Shading bands", type: "range", min: 0, max: 8, step: 1, format: (v) => (v < 2 ? "smooth" : `${v} steps`) },
+      { key: "crispFace", label: "Crisp face", type: "boolean" },
+    ],
+  },
 ];
 
 const PRESETS = [
@@ -73,6 +81,24 @@ const PRESETS = [
       bodyColorBottom: "#c8009a",
       hairColor: "#22084a",
       armTrimColor: "#22084a",
+    },
+  },
+  {
+    id: "smooth",
+    label: "Smooth (off)",
+    config: {
+      pixelScale: 1,
+      shadeBands: 0,
+      crispFace: true,
+    },
+  },
+  {
+    id: "n64",
+    label: "N64 mode",
+    config: {
+      pixelScale: 4,
+      shadeBands: 4,
+      crispFace: true,
     },
   },
 ];
@@ -217,6 +243,22 @@ function buildControl(spec, config, onChange) {
       el: row,
       refresh(nextConfig) {
         input.value = nextConfig[spec.key];
+      },
+    };
+  }
+
+  if (spec.type === "boolean") {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = !!config[spec.key];
+    input.addEventListener("change", () => {
+      onChange(spec.key, input.checked, !!spec.structural);
+    });
+    row.appendChild(input);
+    return {
+      el: row,
+      refresh(nextConfig) {
+        input.checked = !!nextConfig[spec.key];
       },
     };
   }

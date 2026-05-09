@@ -135,6 +135,9 @@ Pass any of these to `init(options)`:
 | Behavior | `slapRadialForce` | `0.0009` | Hover-only push (cursor-near nudge). |
 | Behavior | `swayAmplitude` | `0.0022` | Idle wobble strength. |
 | Behavior | `swayFrequencyHz` | `0.55` | Idle wobble speed. |
+| Pixel style | `pixelScale` | `1` | `1` = smooth (default). `>1` renders to a 1/N offscreen and nearest-neighbor upscales — `4` gives a chunky N64 look. |
+| Pixel style | `shadeBands` | `0` | `0` = smooth gradients (default). `>=2` replaces body/arm gradients with hard color steps (cel/toon facets). `4` pairs well with `pixelScale: 4`. |
+| Pixel style | `crispFace` | `true` | When `pixelScale > 1`, draw eyes/mouth at full visible-canvas resolution so the face stays readable. Set `false` to pixelate the face along with the body. No effect when `pixelScale = 1`. |
 
 Full list with comments lives in `src/tubeguy/config.js`.
 
@@ -146,6 +149,8 @@ src/tubeguy/      — shipped library (bundled into dist/tubeguy.iife.js)
   physics.js      — Matter.js bodies + constraints (chain, head, arms, hair, floor)
   forces.js       — per-tick wind/sway + mouse-slap forces
   renderer.js     — 2D canvas drawing (smooth tube via beziers, face, etc.)
+  shading.js      — gradient helpers with optional cel/toon banding
+  render-target.js — visible-canvas vs offscreen-low-res buffer (pixelScale)
   index.js        — public init() — wires it all into a rAF loop
 
 src/dev/          — local-preview-only (NOT shipped)

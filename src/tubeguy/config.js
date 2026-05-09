@@ -48,4 +48,16 @@ export const defaultConfig = {
   blowerColor: "#181818",
   blowerHighlight: "#3a3a3a",
   shadowColor: "rgba(0,0,0,0.22)",
+
+  // pixel-style rendering (off by default — defaults preserve the smooth look).
+  // pixelScale=N renders to an offscreen canvas at 1/N resolution, then
+  // nearest-neighbor upscales it onto the visible canvas. 1 = smooth, 4 = N64.
+  // shadeBands=N replaces smooth body/arm gradients with N flat color steps
+  // (cel/toon shading). 0 or 1 = smooth, 4 = chunky faceted look.
+  // crispFace draws eyes/mouth at full visible-canvas resolution instead of
+  // through the pixelation pass — keeps the face readable in N64 mode. No
+  // visual effect when pixelScale=1.
+  pixelScale: 1,
+  shadeBands: 0,
+  crispFace: true,
 };

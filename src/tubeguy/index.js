@@ -4,6 +4,7 @@
 import { defaultConfig } from "./config.js";
 import { buildTubeGuy } from "./physics.js";
 import { applyForces, createMouseTracker } from "./forces.js";
+import { createRenderTarget } from "./render-target.js";
 import {
   clear,
   drawArms,
@@ -42,7 +43,7 @@ export function init(options = {}) {
 
   const guy = buildTubeGuy(engine.world, config);
   const mouse = createMouseTracker(canvas);
-  const ctx = canvas.getContext("2d");
+  const target = createRenderTarget(canvas);
 
   let running = true;
   let lastTime = performance.now();
@@ -61,13 +62,23 @@ export function init(options = {}) {
     // Z order: ground shadow at the back, then anything that should peek out
     // from BEHIND the body (arms, hair), then the body itself, then the blower
     // on top of the body's lower portion, then the face on top of the head.
+    // When crispFace is on, we commit the pixelated pass first and draw the
+    // face onto the visible canvas at full resolution so the eyes/mouth stay
+    // readable even at high pixelScale.
+    const ctx = target.drawCtx(config);
     clear(ctx, config);
     drawShadow(ctx, guy, config);
     drawArms(ctx, guy, config);
     drawHair(ctx, guy, config);
     drawBody(ctx, guy, config);
     drawBlower(ctx, guy, config);
-    drawFace(ctx, guy, config);
+    if (config.crispFace) {
+      target.commit(config);
+      drawFace(target.visibleCtx(), guy, config);
+    } else {
+      drawFace(ctx, guy, config);
+      target.commit(config);
+    }
 
     requestAnimationFrame(tick);
   };

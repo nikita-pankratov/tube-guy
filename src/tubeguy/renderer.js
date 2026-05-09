@@ -1,6 +1,8 @@
 // Custom canvas renderer. Reads physics body positions and draws a smooth tube
 // (variable-radius bezier through the chain), plus head, face, arms, hair, blower.
 
+import { linearGradient, radialGradient } from "./shading.js";
+
 export function clear(ctx, config) {
   ctx.clearRect(0, 0, config.width, config.height);
 }
@@ -9,9 +11,18 @@ export function drawShadow(ctx, guy, config) {
   const { x, y } = guy.anchor;
   const w = config.blowerWidth + 30;
   const h = 22;
-  const grad = ctx.createRadialGradient(x, y + 24, 4, x, y + 24, w / 2);
-  grad.addColorStop(0, config.shadowColor);
-  grad.addColorStop(1, "rgba(0,0,0,0)");
+  // Shadow stays smooth even in N64 mode — banding the floor blob looks like a
+  // glitch, not a stylization.
+  const grad = radialGradient(
+    ctx,
+    x, y + 24, 4,
+    x, y + 24, w / 2,
+    [
+      [0, config.shadowColor],
+      [1, "rgba(0,0,0,0)"],
+    ],
+    0,
+  );
   ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.ellipse(x, y + 30, w / 2, h / 2, 0, 0, Math.PI * 2);
@@ -30,10 +41,15 @@ export function drawBlower(ctx, guy, config) {
   roundRect(ctx, x - w / 2, top, w, h, r);
   ctx.fill();
 
-  // Subtle top highlight
-  const grad = ctx.createLinearGradient(0, top, 0, top + h);
-  grad.addColorStop(0, "rgba(255,255,255,0.18)");
-  grad.addColorStop(0.5, "rgba(255,255,255,0)");
+  const grad = linearGradient(
+    ctx,
+    0, top, 0, top + h,
+    [
+      [0, "rgba(255,255,255,0.18)"],
+      [0.5, "rgba(255,255,255,0)"],
+    ],
+    config.shadeBands,
+  );
   ctx.fillStyle = grad;
   roundRect(ctx, x - w / 2, top, w, h, r);
   ctx.fill();
@@ -60,10 +76,16 @@ export function drawBody(ctx, guy, config) {
   ctx.save();
 
   traceTubePath(ctx, center);
-  const grad = ctx.createLinearGradient(0, top.y - top.r, 0, center[0].y);
-  grad.addColorStop(0, config.bodyColorTop);
-  grad.addColorStop(0.55, config.bodyColorTop);
-  grad.addColorStop(1, config.bodyColorBottom);
+  const grad = linearGradient(
+    ctx,
+    0, top.y - top.r, 0, center[0].y,
+    [
+      [0, config.bodyColorTop],
+      [0.55, config.bodyColorTop],
+      [1, config.bodyColorBottom],
+    ],
+    config.shadeBands,
+  );
   ctx.fillStyle = grad;
   ctx.fill();
 
@@ -175,10 +197,16 @@ function drawArm(ctx, guy, arm, config) {
   ctx.save();
 
   traceTubePath(ctx, center);
-  const grad = ctx.createLinearGradient(center[0].x, center[0].y, top.x, top.y);
-  grad.addColorStop(0, config.bodyColorBottom);
-  grad.addColorStop(0.5, config.bodyColorTop);
-  grad.addColorStop(1, config.bodyColorTop);
+  const grad = linearGradient(
+    ctx,
+    center[0].x, center[0].y, top.x, top.y,
+    [
+      [0, config.bodyColorBottom],
+      [0.5, config.bodyColorTop],
+      [1, config.bodyColorTop],
+    ],
+    config.shadeBands,
+  );
   ctx.fillStyle = grad;
   ctx.fill();
 
